@@ -10,6 +10,12 @@ namespace Expenses.API.Controllers
     [ApiController]
     public class TransactionsController(AppDbContext context) : ControllerBase
     {
+        [HttpGet]
+        public IActionResult GetAll()
+        {
+            var allTransactions = context.Transactions.ToList();
+            return Ok(allTransactions);
+        }
 
         [HttpPost]
         public IActionResult CreateTransaction([FromBody]PostTransactionDto payload)
