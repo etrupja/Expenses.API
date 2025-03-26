@@ -1,4 +1,5 @@
 ﻿using Expenses.API.Data;
+using Expenses.API.Data.Services;
 using Expenses.API.Dtos;
 using Expenses.API.Models;
 using Microsoft.AspNetCore.Http;
@@ -8,23 +9,21 @@ namespace Expenses.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class TransactionsController(AppDbContext context) : ControllerBase
+    public class TransactionsController(ITransactionsService transactionService) : ControllerBase
     {
         [HttpGet("All")]
         public IActionResult GetAll()
         {
-            var allTransactions = context.Transactions.ToList();
+            var allTransactions = transactionService.GetAll();
             return Ok(allTransactions);
         }
 
         [HttpGet("Details/{id}")]
         public IActionResult Get(int id)
         {
-            var transactionDb = context.Transactions.FirstOrDefault(n => n.Id == id);
+            var transactionDb = transactionService.GetById(id);
             if (transactionDb == null)
-            {
                 return NotFound();
-            }
 
             return Ok(transactionDb);
         }
@@ -32,49 +31,24 @@ namespace Expenses.API.Controllers
         [HttpPost("Create")]
         public IActionResult CreateTransaction([FromBody]PostTransactionDto payload)
         {
-            var newTransaction = new Transaction()
-            {
-                Amount = payload.Amount,
-                Type = payload.Type,
-                Category = payload.Category,
-                CreatedAt = DateTime.UtcNow,
-                UpdatedAt = DateTime.UtcNow
-            };
-
-            context.Transactions.Add(newTransaction);
-            context.SaveChanges();
-
-            return Ok();
+            var newTrasaction = transactionService.Add(payload);
+            return Ok(newTrasaction);
         }
 
         [HttpPut("Update/{id}")]
         public IActionResult UpdateTransaction(int id, [FromBody]PutTransactionDto payload)
         {
-            var transactionDb = context.Transactions.FirstOrDefault(n=>n.Id == id);
-            if (transactionDb == null)
+            var updatedTransaction = transactionService.Update(id, payload);
+            if (updatedTransaction == null)
                 return NotFound();
 
-            transactionDb.Type = payload.Type;
-            transactionDb.Amount = payload.Amount;
-            transactionDb.Category = payload.Category;
-            transactionDb.UpdatedAt = DateTime.UtcNow;
-
-            context.Transactions.Update(transactionDb);
-            context.SaveChanges();
-
-            return Ok(transactionDb);
+            return Ok(updatedTransaction);
         }
 
         [HttpDelete("Delete/{id}")]
         public IActionResult DeleteTransaction(int id)
         {
-            var transactionDb = context.Transactions.FirstOrDefault(n => n.Id == id);
-            if(transactionDb == null)
-                return NotFound();
-
-            context.Transactions.Remove(transactionDb);
-            context.SaveChanges();
-
+            transactionService.Delete(id);
             return Ok();
         }
     }
