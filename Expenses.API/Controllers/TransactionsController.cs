@@ -64,5 +64,18 @@ namespace Expenses.API.Controllers
 
             return Ok(transactionDb);
         }
+
+        [HttpDelete("Delete/{id}")]
+        public IActionResult DeleteTransaction(int id)
+        {
+            var transactionDb = context.Transactions.FirstOrDefault(n => n.Id == id);
+            if(transactionDb == null)
+                return NotFound();
+
+            context.Transactions.Remove(transactionDb);
+            context.SaveChanges();
+
+            return Ok();
+        }
     }
 }
