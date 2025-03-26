@@ -46,5 +46,23 @@ namespace Expenses.API.Controllers
 
             return Ok();
         }
+
+        [HttpPut("Update/{id}")]
+        public IActionResult UpdateTransaction(int id, [FromBody]PutTransactionDto payload)
+        {
+            var transactionDb = context.Transactions.FirstOrDefault(n=>n.Id == id);
+            if (transactionDb == null)
+                return NotFound();
+
+            transactionDb.Type = payload.Type;
+            transactionDb.Amount = payload.Amount;
+            transactionDb.Category = payload.Category;
+            transactionDb.UpdatedAt = DateTime.UtcNow;
+
+            context.Transactions.Update(transactionDb);
+            context.SaveChanges();
+
+            return Ok(transactionDb);
+        }
     }
 }
